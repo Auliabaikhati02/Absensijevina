@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Absensi Siswa</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4a6fa5 0%, #2c3e50 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+        
+        header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .date-display {
+            background-color: #f0f4f8;
+            padding: 15px 30px;
+            text-align: center;
+            font-size: 1.2rem;
+            border-bottom: 1px solid #ddd;
+            color: #4a6fa5;
+            font-weight: 600;
+        }
+        
+        .controls {
+            padding: 20px 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: #4a6fa5;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a5a8a;
+        }
+        
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+        }
+        
+        .btn-warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e0a800;
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+        
+        .search-box {
+            flex-grow: 1;
+            max-width: 300px;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            padding: 0 30px;
+        }
+        
+        .attendance-table th {
+            background-color: #f8f9fa;
+            padding: 18px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+            position: sticky;
+            top: 0;
+        }
+        
+        .attendance-table td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .attendance-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status-cell {
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            padding: 6px 12px;
+            display: inline-block;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .present {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .absent {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .late {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .permit {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .editable {
+            cursor: pointer;
+            padding: 5px 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .editable:hover {
+            background-color: #f0f4f8;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .edit-btn, .delete-btn {
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            border: none;
+        }
+        
+        .edit-btn {
+            background-color: #e7f1ff;
+            color: #0069d9;
+        }
+        
+        .delete-btn {
+            background-color: #f8d7da;
+            color: #c82333;
+        }
+        
+        .student-form {
+            padding: 25px 30px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            margin: 20px 30px;
+            display: none;
+        }
+        
+        .student-form.active {
+            display: block;
+        }
+        
+        .form-title {
+            margin-bottom: 20px;
+            color: #495057;
+            font-size: 1.4rem;
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        .form-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px 30px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #eee;
+        }
+        
+        .stat-card {
+            flex: 1;
+            min-width: 150px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.95rem;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-box {
+                max-width: 100%;
+            }
+            
+            .attendance-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-user-graduate"></i> Sistem Absensi Siswa</h1>
+            <p>Kelola dan edit absensi siswa dengan mudah</p>
+        </header>
+        
+        <div class="date-display" id="currentDate">
+            <!-- Tanggal akan diisi oleh JavaScript -->
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" id="addStudentBtn">
+                <i class="fas fa-user-plus"></i> Tambah Siswa
+            </button>
+            <button class="btn btn-success" id="saveDataBtn">
+                <i class="fas fa-save"></i> Simpan Data
+            </button>
+            <button class="btn btn-warning" id="resetDataBtn">
+                <i class="fas fa-redo"></i> Reset Data
+            </button>
+            <input type="text" class="search-box" id="searchInput" placeholder="Cari siswa...">
+        </div>
+        
+        <div class="student-form" id="studentForm">
+            <h3 class="form-title" id="formTitle">Tambah Siswa Baru</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="studentName">Nama Siswa</label>
+                    <input type="text" class="form-control" id="studentName" placeholder="Masukkan nama lengkap">
+                </div>
+                <div class="form-group">
+                    <label for="studentId">NIS (Nomor Induk Siswa)</label>
+                    <input type="text" class="form-control" id="studentId" placeholder="Masukkan NIS">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="studentClass">Kelas</label>
+                    <select class="form-control" id="studentClass">
+                        <option value="XII kesehatan 2">XII kesehatan 2</option>
+                        <option value="XII kesehatan 2"/option>
+                        <option value="XII kesehatan 2"/option>
+                        <option value="XII kesehatan 2"/option>
+                        <option value="XII kesehatan 2"/option>
+                        <option value="XII kesehatan 2"/option>
+                        <option value="XII kesehatan 2"/option>
+                        <option value="XII kesehatan 2"/option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="studentStatus">Status Absensi</label>
+                    <select class="form-control" id="studentStatus">
+                        <option value="present">Hadir</option>
+                        <option value="absent">Tidak Hadir</option>
+                        <option value="late">Terlambat</option>
+                        <option value="permit">Izin</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-success" id="saveStudentBtn">
+                    <i class="fas fa-check"></i> Simpan
+                </button>
+                <button class="btn btn-danger" id="cancelStudentBtn">
+                    <i class="fas fa-times"></i> Batal
+                </button>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="attendance-table">
+                <thead>
+                    <tr>
+                        <th width="5%">No</th>
+                        <th width="25%">Nama Siswa</th>
+                        <th width="15%">NIS</th>
+                        <th width="15%">Kelas</th>
+                        <th width="15%">Status</th>
+                        <th width="25%">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceBody">
+                    <!-- Data absensi akan diisi oleh JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="presentCount">0</div>
+                <div class="stat-label">Hadir</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="absentCount">0</div>
+                <div class="stat-label">Tidak Hadir</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="lateCount">0</div>
+                <div class="stat-label">Terlambat</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="permitCount">0</div>
+                <div class="stat-label">Izin</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalCount">0</div>
+                <div class="stat-label">Total Siswa</div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Sistem Absensi Siswa &copy; 2023 - Data disimpan secara lokal di browser Anda</p>
+        </div>
+    </div>
+
+    <script>
+        // Data absensi siswa
+        let attendanceData = [];
+        let editIndex = -1; // -1 berarti mode tambah, bukan edit
+        
+        // Fungsi untuk menampilkan tanggal sekarang
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            const dateString = now.toLocaleDateString('id-ID', options);
+            document.getElementById('currentDate').textContent = dateString;
+        }
+        
+        // Fungsi untuk memuat data dari localStorage
+        function loadData() {
+            const savedData = localStorage.getItem('attendanceData');
+            if (savedData) {
+                attendanceData = JSON.parse(savedData);
+            } else {
+                // Data contoh jika tidak ada data tersimpan
+                attendanceData = [
+                    { id: 1, name: "anggu triyantri", studentId: "S001", class: "XII kesehatan 2", status: "present" },
+                    { id: 2, name: "rista", studentId: "S002", class: "XII kesehatan 2", status: "absent" },
+                    { id: 3, name: "dahniyar", studentId: "S003", class: "XII kesehatan 2", status: "late" },
+                    { id: 4, name: "hikmah", studentId: "S004", class: "XII kesehatan 2", status: "permit" },
+                    { id: 5, name: "louis", studentId: "S005", class: "XII kesehatan 2", status: "present" },
+                    { id: 6, name: "nailah", studentId: "S006", class: "XII kesehatan 2", status: "present" },
+                    { id: 7, name: "andini", studentId: "S007", class: "XII kesehatan 2", status: "absent" },
+                    { id: 8, name: "citra", studentId: "S008", class: "XII kesehatan 2", status: "late" }
+                ];
+            }
+            updateTable();
+        }
+        
+        // Fungsi untuk menyimpan data ke localStorage
+        function saveData() {
+            localStorage.setItem('attendanceData', JSON.stringify(attendanceData));
+            alert('Data absensi berhasil disimpan!');
+        }
+        
+        // Fungsi untuk memperbarui tabel
+        function updateTable() {
+            const tableBody = document.getElementById('attendanceBody');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            // Filter data berdasarkan pencarian
+            const filteredData = attendanceData.filter(student => 
+                student.name.toLowerCase().includes(searchTerm) || 
+                student.studentId.toLowerCase().includes(searchTerm) ||
+                student.class.toLowerCase().includes(searchTerm)
+            );
+            
+            // Kosongkan tabel
+            tableBody.innerHTML = '';
+            
+            // Isi ulang tabel
+            filteredData.forEach((student, index) => {
+                const row = document.createElement('tr');
+                
+                // Tentukan kelas CSS untuk status
+                let statusClass = '';
+                let statusText = '';
+                
+                switch(student.status) {
+                    case 'present':
+                        statusClass = 'present';
+                        statusText = 'Hadir';
+                        break;
+                    case 'absent':
+                        statusClass = 'absent';
+                        statusText = 'Tidak Hadir';
+                        break;
+                    case 'late':
+                        statusClass = 'late';
+                        statusText = 'Terlambat';
+                        break;
+                    case 'permit':
+                        statusClass = 'permit';
+                        statusText = 'Izin';
+                        break;
+                }
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>
+                        <span class="editable" onclick="editCell('name', ${student.id})">
+                            ${student.name}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="editable" onclick="editCell('studentId', ${student.id})">
+                            ${student.studentId}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="editable" onclick="editCell('class', ${student.id})">
+                            ${student.class}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-cell ${statusClass}" onclick="changeStatus(${student.id})">
+                            ${statusText}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <button class="edit-btn" onclick="editStudent(${student.id})">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="delete-btn" onclick="deleteStudent(${student.id})">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            updateStats();
+        }
+        
+        // Fungsi untuk memperbarui statistik
+        function updateStats() {
+            const presentCount = attendanceData.filter(s => s.status === 'present').length;
+            const absentCount = attendanceData.filter(s => s.status === 'absent').length;
+            const lateCount = attendanceData.filter(s => s.status === 'late').length;
+            const permitCount = attendanceData.filter(s => s.status === 'permit').length;
+            const totalCount = attendanceData.length;
+            
+            document.getElementById('presentCount').textContent = presentCount;
+            document.getElementById('absentCount').textContent = absentCount;
+            document.getElementById('lateCount').textContent = lateCount;
+            document.getElementById('permitCount').textContent = permitCount;
+            document.getElementById('totalCount').textContent = totalCount;
+        }
+        
+        // Fungsi untuk mengubah status absensi
+        function changeStatus(studentId) {
+            const studentIndex = attendanceData.findIndex(s => s.id === studentId);
+            if (studentIndex !== -1) {
+                const currentStatus = attendanceData[studentIndex].status;
+                let newStatus;
+                
+                // Urutan perubahan status
+                switch(currentStatus) {
+                    case 'present':
+                        newStatus = 'absent';
+                        break;
+                    case 'absent':
+                        newStatus = 'late';
+                        break;
+                    case 'late':
+                        newStatus = 'permit';
+                        break;
+                    case 'permit':
+                        newStatus = 'present';
+                        break;
+                }
+                
+                attendanceData[studentIndex].status = newStatus;
+                updateTable();
+            }
+        }
+        
+        // Fungsi untuk mengedit sel tertentu (inline editing)
+        function editCell(field, studentId) {
+            const studentIndex = attendanceData.findIndex(s => s.id === studentId);
+            if (studentIndex === -1) return;
+            
+            const student = attendanceData[studentIndex];
+            const currentValue = student[field];
+            
+            // Ganti teks dengan input field
+            const cell = event.target;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = currentValue;
+            input.className = 'form-control';
+            input.style.width = '100%';
+            
+            // Simpan perubahan saat input kehilangan fokus
+            input.onblur = function() {
+                student[field] = input.value;
+                updateTable();
+            };
+            
+            // Simpan perubahan saat menekan Enter
+            input.onkeypress = function(e) {
+                if (e.key === 'Enter') {
+                    student[field] = input.value;
+                    updateTable();
+                }
+            };
+            
+            // Ganti konten sel dengan input
+            cell.innerHTML = '';
+            cell.appendChild(input);
+            input.focus();
+        }
+        
+        // Fungsi untuk menampilkan form tambah/edit siswa
+        function showStudentForm(isEdit = false, studentId = null) {
+            const form = document.getElementById('studentForm');
+            const formTitle = document.getElementById('formTitle');
+            const studentName = document.getElementById('studentName');
+            const studentIdField = document.getElementById('studentId');
+            const studentClass = document.getElementById('studentClass');
+            const studentStatus = document.getElementById('studentStatus');
+            
+            if (isEdit && studentId !== null) {
+                // Mode edit
+                formTitle.textContent = 'Edit Data Siswa';
+                editIndex = attendanceData.findIndex(s => s.id === studentId);
+                
+                if (editIndex !== -1) {
+                    const student = attendanceData[editIndex];
+                    studentName.value = student.name;
+                    studentIdField.value = student.studentId;
+                    studentClass.value = student.class;
+                    studentStatus.value = student.status;
+                }
+            } else {
+                // Mode tambah
+                formTitle.textContent = 'Tambah Siswa Baru';
+                studentName.value = '';
+                studentIdField.value = '';
+                studentClass.value = 'XII KESEHATAN 2';
+                studentStatus.value = 'present';
+                editIndex = -1;
+            }
+            
+            form.classList.add('active');
+            studentName.focus();
+        }
+        
+        // Fungsi untuk menyimpan data siswa (tambah atau edit)
+        function saveStudent() {
+            const studentName = document.getElementById('studentName').value.trim();
+            const studentId = document.getElementById('studentId').value.trim();
+            const studentClass = document.getElementById('studentClass').value;
+            const studentStatus = document.getElementById('studentStatus').value;
+            
+            // Validasi
+            if (!studentName || !studentId) {
+                alert('Nama dan NIS siswa harus diisi!');
+                return;
+            }
+            
+            if (editIndex === -1) {
+                // Mode tambah: cek apakah NIS sudah ada
+                if (attendanceData.some(s => s.studentId === studentId)) {
+                    alert('NIS sudah terdaftar! Gunakan NIS yang berbeda.');
+                    return;
+                }
+                
+                // Tambah siswa baru
+                const newId = attendanceData.length > 0 ? Math.max(...attendanceData.map(s => s.id)) + 1 : 1;
+                attendanceData.push({
+                    id: newId,
+                    name: studentName,
+                    studentId: studentId,
+                    class: studentClass,
+                    status: studentStatus
+                });
+            } else {
+                // Mode edit: perbarui data siswa
+                attendanceData[editIndex].name = studentName;
+                attendanceData[editIndex].studentId = studentId;
+                attendanceData[editIndex].class = studentClass;
+                attendanceData[editIndex].status = studentStatus;
+            }
+            
+            // Sembunyikan form dan perbarui tabel
+            document.getElementById('studentForm').classList.remove('active');
+            updateTable();
+        }
+        
+        // Fungsi untuk mengedit siswa
+        function editStudent(studentId) {
+            showStudentForm(true, studentId);
+        }
+        
+        // Fungsi untuk menghapus siswa
+        function deleteStudent(studentId) {
+            if (confirm('Apakah Anda yakin ingin menghapus data siswa ini?')) {
+                attendanceData = attendanceData.filter(s => s.id !== studentId);
+                updateTable();
+            }
+        }
+        
+        // Fungsi untuk mereset data
+        function resetData() {
+            if (confirm('Apakah Anda yakin ingin mereset semua data absensi? Data akan dikembalikan ke contoh awal.')) {
+                localStorage.removeItem('attendanceData');
+                loadData();
+                alert('Data telah direset ke contoh awal.');
+            }
+        }
+        
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCurrentDate();
+            loadData();
+            
+            // Event listener untuk tombol tambah siswa
+            document.getElementById('addStudentBtn').addEventListener('click', () => showStudentForm(false));
+            
+            // Event listener untuk tombol simpan data
+            document.getElementById('saveDataBtn').addEventListener('click', saveData);
+            
+            // Event listener untuk tombol reset data
+            document.getElementById('resetDataBtn').addEventListener('click', resetData);
+            
+            // Event listener untuk pencarian
+            document.getElementById('searchInput').addEventListener('input', updateTable);
+            
+            // Event listener untuk tombol simpan di form siswa
+            document.getElementById('saveStudentBtn').addEventListener('click', saveStudent);
+            
+            // Event listener untuk tombol batal di form siswa
+            document.getElementById('cancelStudentBtn').addEventListener('click', function() {
+                document.getElementById('studentForm').classList.remove('active');
+            });
+            
+            // Event listener untuk menekan Enter di form
+            document.getElementById('studentForm').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    saveStudent();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
